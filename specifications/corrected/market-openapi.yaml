@@ -1,0 +1,546 @@
+openapi: 3.0.1
+info:
+  title: Api Documentation
+  description: Api Documentation
+  termsOfService: urn:tos
+  contact: {}
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0
+  version: "1.0"
+servers:
+  - url: http://localhost:8080/
+tags:
+  - name: cart-rest-controller
+    description: Cart Rest Controller
+  - name: contacts-rest-controller
+    description: Contacts Rest Controller
+  - name: customer-rest-controller
+    description: Customer Rest Controller
+  - name: orders-rest-controller
+    description: Orders Rest Controller
+  - name: products-rest-controller
+    description: Products Rest Controller
+paths:
+  /customer:
+    get:
+      tags:
+        - customer-rest-controller
+      summary: getCustomer
+      operationId: getCustomerUsingGET
+      responses:
+        "200":
+          description: OK
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/UserDTORes'
+        "401":
+          description: Unauthorized
+          content: {}
+  /customer/cart:
+    get:
+      tags:
+        - cart-rest-controller
+      summary: getCart
+      operationId: getCartUsingGET
+      responses:
+        "200":
+          description: OK
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/CartDTO'
+        "401":
+          description: Unauthorized
+          content: {}
+    put:
+      tags:
+        - cart-rest-controller
+      summary: addItem
+      operationId: addItemUsingPUT
+      requestBody:
+        description: item
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItemDTOReq'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/CartDTO'
+        "401":
+          description: Unauthorized
+          content: {}
+        "404":
+          description: Not Found
+          content: {}
+        "406":
+          description: Not Acceptable
+          content: {}
+      x-codegen-request-body-name: item
+    delete:
+      tags:
+        - cart-rest-controller
+      summary: clearCart
+      operationId: clearCartUsingDELETE
+      responses:
+        "200":
+          description: OK
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/CartDTO'
+        "401":
+          description: Unauthorized
+          content: {}
+  /customer/cart/delivery:
+    put:
+      tags:
+        - cart-rest-controller
+      summary: setDelivery
+      operationId: setDeliveryUsingPUT
+      parameters:
+        - name: included
+          in: query
+          description: included
+          required: true
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: OK
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/CartDTO'
+        "401":
+          description: Unauthorized
+          content: {}
+  /customer/cart/pay:
+    post:
+      tags:
+        - cart-rest-controller
+      summary: payByCard
+      operationId: payByCardUsingPOST
+      requestBody:
+        description: card
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreditCardDTO'
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/OrderDTO'
+        "401":
+          description: Unauthorized
+          content: {}
+        "406":
+          description: Not Acceptable
+          content: {}
+      x-codegen-request-body-name: card
+  /customer/contacts:
+    get:
+      tags:
+        - contacts-rest-controller
+      summary: getContacts
+      operationId: getContactsUsingGET
+      responses:
+        "200":
+          description: OK
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/ContactsDTORes'
+        "401":
+          description: Unauthorized
+          content: {}
+    put:
+      tags:
+        - contacts-rest-controller
+      summary: updateContacts
+      operationId: updateContactsUsingPUT
+      requestBody:
+        description: contactsDto
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactsDTOReq'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/ContactsDTORes'
+        "401":
+          description: Unauthorized
+          content: {}
+        "406":
+          description: Not Acceptable
+          content: {}
+      x-codegen-request-body-name: contactsDto
+  /customer/orders:
+    get:
+      tags:
+        - orders-rest-controller
+      summary: getOrders
+      operationId: getOrdersUsingGET
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderDTO'
+        "401":
+          description: Unauthorized
+          content: {}
+  /customer/orders/{orderId}:
+    get:
+      tags:
+        - orders-rest-controller
+      summary: getOrder
+      operationId: getOrderUsingGET
+      parameters:
+        - name: orderId
+          in: path
+          description: orderId
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/OrderDTO'
+        "401":
+          description: Unauthorized
+          content: {}
+        "404":
+          description: Not Found
+          content: {}
+  /products:
+    get:
+      tags:
+        - products-rest-controller
+      summary: getProducts
+      operationId: getProductsUsingGET
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductDTO'
+  /products/{productId}:
+    get:
+      tags:
+        - products-rest-controller
+      summary: getProduct
+      operationId: getProductUsingGET
+      parameters:
+        - name: productId
+          in: path
+          description: productId
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/ProductDTO'
+        "404":
+          description: Not Found
+          content: {}
+  /register:
+    post:
+      tags:
+        - customer-rest-controller
+      summary: createCustomer
+      operationId: createCustomerUsingPOST
+      requestBody:
+        description: user
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserDTOReq'
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/UserDTORes'
+        "406":
+          description: Not Acceptable
+          content: {}
+      x-codegen-request-body-name: user
+components:
+  schemas:
+    CartDTO:
+      title: CartDTO
+      type: object
+      properties:
+        _links:
+          $ref: '#/components/schemas/Links'
+        cartItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItemDTORes'
+        deliveryCost:
+          type: integer
+          format: int32
+        deliveryIncluded:
+          type: boolean
+        empty:
+          type: boolean
+        productsCost:
+          type: number
+          format: double
+        totalCost:
+          type: number
+          format: double
+        totalItems:
+          type: integer
+          format: int32
+        user:
+          type: string
+    CartItemDTOReq:
+      title: CartItemDTOReq
+      required:
+        - productId
+        - quantity
+      type: object
+      properties:
+        productId:
+          minimum: 1
+          type: integer
+          format: int64
+        quantity:
+          minimum: 1
+          type: integer
+          format: int32
+    CartItemDTORes:
+      title: CartItemDTORes
+      type: object
+      properties:
+        _links:
+          $ref: '#/components/schemas/Links'
+        productId:
+          type: integer
+          format: int64
+        quantity:
+          type: integer
+          format: int32
+    ContactsDTOReq:
+      title: ContactsDTOReq
+      required:
+        - address
+        - phone
+      type: object
+      properties:
+        address:
+          maxLength: 100
+          minLength: 0
+          pattern: ^[^#$%^*()']*$
+          type: string
+        phone:
+          maxLength: 20
+          minLength: 0
+          pattern: ^\+[1-9][0-9]?[\s]*\(?\d{3}\)?[-\s]?\d{3}[-\s]?\d{2}[-\s]?\d{2}$
+          type: string
+    ContactsDTORes:
+      title: ContactsDTORes
+      type: object
+      properties:
+        _links:
+          $ref: '#/components/schemas/Links'
+        address:
+          maxLength: 100
+          minLength: 0
+          pattern: ^[^#$%^*()']*$
+          type: string
+        phone:
+          maxLength: 20
+          minLength: 0
+          pattern: ^\+[1-9][0-9]?[\s]*\(?\d{3}\)?[-\s]?\d{3}[-\s]?\d{2}[-\s]?\d{2}$
+          type: string
+    CreditCardDTO:
+      title: CreditCardDTO
+      required:
+        - ccNumber
+      type: object
+      properties:
+        ccNumber:
+          pattern: \b(?:\d[ -]*?){13,16}\b
+          type: string
+    Links:
+      title: Links
+      type: object
+      additionalProperties:
+        type: object
+        properties:
+          href:
+            type: string
+    OrderDTO:
+      title: OrderDTO
+      type: object
+      properties:
+        _links:
+          $ref: '#/components/schemas/Links'
+        billNumber:
+          type: integer
+          format: int32
+        dateCreated:
+          type: string
+          format: date-time
+        deliveryCost:
+          type: integer
+          format: int32
+        deliveryIncluded:
+          type: boolean
+        executed:
+          type: boolean
+        id:
+          type: integer
+          format: int64
+        payed:
+          type: boolean
+        productsCost:
+          type: number
+          format: double
+        totalCost:
+          type: number
+          format: double
+        userAccount:
+          type: string
+    ProductDTO:
+      title: ProductDTO
+      required:
+        - alcohol
+        - price
+        - volume
+      type: object
+      properties:
+        _links:
+          $ref: '#/components/schemas/Links'
+        age:
+          maximum: 2000
+          exclusiveMaximum: false
+          type: integer
+          format: int32
+        alcohol:
+          maximum: 96
+          exclusiveMaximum: false
+          minimum: 1
+          exclusiveMinimum: false
+          type: number
+          format: float
+        available:
+          type: boolean
+        description:
+          type: string
+        distillery:
+          type: string
+        name:
+          pattern: ^[^#$%^&*()']*$
+          type: string
+        price:
+          type: number
+          format: double
+        productId:
+          type: integer
+          format: int64
+        volume:
+          type: integer
+          format: int32
+    UserDTOReq:
+      title: UserDTOReq
+      required:
+        - address
+        - email
+        - name
+        - password
+        - phone
+      type: object
+      properties:
+        address:
+          maxLength: 100
+          minLength: 0
+          pattern: ^[^#$%^*()']*$
+          type: string
+        email:
+          maxLength: 50
+          minLength: 0
+          pattern: ^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]+$
+          type: string
+        name:
+          maxLength: 50
+          minLength: 0
+          pattern: ^[\pL '-]+$
+          type: string
+        password:
+          maxLength: 50
+          minLength: 6
+          pattern: ^[a-zA-Z0-9]+$
+          type: string
+        phone:
+          maxLength: 20
+          minLength: 0
+          pattern: ^\+[1-9][0-9]?[\s]*\(?\d{3}\)?[-\s]?\d{3}[-\s]?\d{2}[-\s]?\d{2}$
+          type: string
+    UserDTORes:
+      title: UserDTORes
+      type: object
+      properties:
+        _links:
+          $ref: '#/components/schemas/Links'
+        address:
+          maxLength: 100
+          minLength: 0
+          pattern: ^[^#$%^*()']*$
+          type: string
+        email:
+          maxLength: 50
+          minLength: 0
+          pattern: ^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]+$
+          type: string
+        name:
+          maxLength: 50
+          minLength: 0
+          pattern: ^[\pL '-]+$
+          type: string
+        password:
+          maxLength: 50
+          minLength: 6
+          pattern: ^[a-zA-Z0-9]+$
+          type: string
+        phone:
+          maxLength: 20
+          minLength: 0
+          pattern: ^\+[1-9][0-9]?[\s]*\(?\d{3}\)?[-\s]?\d{3}[-\s]?\d{2}[-\s]?\d{2}$
+          type: string
+x-original-swagger-version: "2.0"

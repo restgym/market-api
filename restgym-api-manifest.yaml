@@ -1,0 +1,56 @@
+# RESTgym API manifest
+manifest_version: 1
+
+id: market
+name: Market
+version: "0.1.2"                  # commit 2b8f439
+description: Simple web market with products, cart, orders and customers.
+domain: e-commerce
+license: MIT
+repository: https://github.com/aleksey-lukyanets/market
+technology:
+  language: java
+  framework: Spring Boot          # 2.4.3
+  database: H2
+
+original_specification:           # Swagger 2.0 from /v2/api-docs (springfox 3 also serves an OpenAPI 3.0 version at /v3/api-docs)
+  version: "2.0"
+  format: json
+  origin: generated
+  created_by: springfox 3.0.0
+  file: original/market-swagger.json
+  source: "runtime: /v2/api-docs"
+
+authentication: proxy
+
+# The error is the message of the exception. The clients that accept only HTML get it in a page. The values are replaced
+# (content types, numbers, tokens, characters of invalid JSON, true and false). Any other difference, such as the type of the
+# value sent or the structure of invalid JSON, makes a different failure
+# Threshold: just above the highest similarity between two different failures, 0.92 (the same invalid value for two classes)
+server_errors:
+  similarity_threshold: 0.93
+  preprocessing:
+    # HTML error page of Spring Boot (for the clients that accept HTML): its message, the same of the JSON errors
+    - replace: {pattern: '(?s)^<html><body><h1>Whitelabel Error Page</h1>.*?<div>There was an unexpected error \(type=.*?, status=\d+\)\.</div>(?:<div>(.*?)</div>)?.*$', with: '\1'}
+    - replace: {pattern: '&#39;', with: "'"}
+    - replace: {pattern: '&quot;', with: '"'}
+    - json_fields: {fields: [message]}
+    - replace: {pattern: '; nested exception is com\.fasterxml[\s\S]*', with: ""}     # the same message again
+    # Values of the request repeated in the messages
+    - replace: {pattern: '(?s)Content type ''.*'' not supported', with: 'Content type <value> not supported'}
+    - replace: {pattern: '(?s)(For input string:) .*', with: '\1 <value>'}
+    - replace: {pattern: '(?s)(Invalid boolean value) \[.*\]', with: '\1 <value>'}
+    - replace: {pattern: '(?s)(from String) ".*?"(?=: (?:not a valid|only "true"|Overflow))', with: '\1 <value>'}
+    - replace: {pattern: '(?s)(Overflow: numeric value) \(.*?\)', with: '\1 <value>'}
+    - replace: {pattern: '(?s)Numeric value \(.*?\) out of range', with: 'Numeric value <value> out of range'}
+    - replace: {pattern: '(?s)(deserialize from [\w-]+ value) \(.*\)$', with: '\1 (<value>)'}
+    - replace: {pattern: 'VALUE_(?:TRUE|FALSE)', with: 'VALUE_BOOLEAN'}
+    - replace: {pattern: '(?s)Unrecognized token ''.*?''(?=: was expecting)', with: 'Unrecognized token <value>'}
+    - replace: {pattern: '(Invalid UTF-8 \w+ byte) 0x[0-9a-fA-F]+', with: '\1 <value>'}
+    - replace: {pattern: '(?s)character \((?:''.{1,2}?'' \(code \d+(?: / 0x[0-9a-fA-F]+)?\)|\(CTRL-CHAR, code \d+\))\)', with: 'character <value>'}
+    - replace: {pattern: '(?s)Unrecognized character escape ''.{1,2}?'' \(code \d+\)', with: 'Unrecognized character escape <value>'}
+    - replace: {pattern: 'Non-standard token ''[^'']*''', with: 'Non-standard token <value>'}
+    - replace: {pattern: '(actual row count: )\d+', with: '\1<number>'}
+    - replace: {pattern: '(productId|cartId)=\d+', with: '\1=<value>'}
+    - replace: {pattern: '(?s)(because the parameter name) ".*"( is not allowed)', with: '\1 <value>\2'}
+    - replace: {pattern: '(starting at|start marker at) \[Source: [^\]]*\]', with: '\1 <value>'}
